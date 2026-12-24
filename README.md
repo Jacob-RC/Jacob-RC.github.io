@@ -1,6 +1,6 @@
 # Jacob’s notebook
 
-A React + Vite blog with 12 Markdown articles, deployed to https://jacobc.us/ through GitHub Pages.
+A React + Vite blog with 12 Markdown articles, deployed to https://jacob-rc.github.io/ through GitHub Pages.
 
 ## Development
 

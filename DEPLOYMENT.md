@@ -1,10 +1,10 @@
-# Deploying jacobc.us
+# Deploying jacob-rc.github.io
 
 This repository contains the React/Vite source and all 12 Markdown articles. GitHub Actions compiles complete static HTML pages, verifies them, and publishes `dist/` to GitHub Pages. No production server, Python, paid hosting, or manually generated HTML is needed.
 
 ## One-time setup and first release
 
-1. Open https://github.com/Jacob-RC/Jacob-RC.github.io/settings/pages and set **Build and deployment → Source → GitHub Actions** before pushing this migration. Keep the custom domain set to **jacobc.us** and enable **Enforce HTTPS** when available. The existing domain already points at this repository; no DNS change is needed if it is still serving the old blog. With Actions, the custom domain is configured in Pages settings, not just the CNAME file.
+1. Open https://github.com/Jacob-RC/Jacob-RC.github.io/settings/pages and set **Build and deployment → Source → GitHub Actions**. Leave **Custom domain** empty to use https://jacob-rc.github.io/. If a domain is listed, click **Remove**.
 2. In repository **Settings → Actions → General**, enable Actions and permit the official `actions/*` actions used by this workflow. No personal access token or repository secret is required: deployment uses GitHub's built-in token and OIDC.
 3. If the `github-pages` environment restricts deployment branches, allow `main` under **Settings → Environments → github-pages**. Optional required reviewers will pause deployment until approved.
 4. Review, commit, and push from this directory:
@@ -18,7 +18,7 @@ This repository contains the React/Vite source and all 12 Markdown articles. Git
    ```
 
 5. Open https://github.com/Jacob-RC/Jacob-RC.github.io/actions and watch **Build and deploy blog**. Both `build` and `deploy` must succeed. The deployment job exposes the live URL.
-6. Verify https://jacobc.us/, https://jacobc.us/about/, and https://jacobc.us/posts/pedestals/. Open an article directly, refresh it, and try a nonexistent URL to check the custom 404 page. The existing `/prom/` mini-site is also retained.
+6. Verify https://jacob-rc.github.io/, https://jacob-rc.github.io/about/, and https://jacob-rc.github.io/posts/pedestals/. Open an article directly, refresh it, and try a nonexistent URL to check the custom 404 page. The existing `/prom/` mini-site is also retained.
 
 ## Everyday editing
 
@@ -74,7 +74,7 @@ Pull requests validate without publishing. Failed builds/tests cannot deploy. Pu
 - **Install fails:** reproduce with `pnpm install --frozen-lockfile`. If dependencies intentionally changed, run `pnpm install` locally and commit the updated lockfile.
 - **Verification fails:** inspect the failed assertion and fix the source. `pnpm test` expects `pnpm build` first.
 - **Pages setup/deploy fails:** confirm Actions is the Pages source, `main` is allowed in the environment, and Actions is enabled. Rerun the failed job after changing settings.
-- **Wrong domain or HTTPS:** check Pages custom domain and DNS validation. Canonicals/sitemap use `https://jacobc.us` in `src/data.js`; `public/CNAME` retains the domain in build output.
+- **Wrong domain:** confirm that **Custom domain** is empty in Pages settings. The build uses `origin` in `src/data.js` for canonical links, social previews, and the sitemap.
 - **Rollback:** use `git revert <bad-commit-sha>` and `git push origin main`; the same pipeline builds and deploys the reverted source. For the initial migration itself, restoring the old generated repository also requires switching Pages back to its former branch source. Git history retains the old site.
 
 Official reference: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages

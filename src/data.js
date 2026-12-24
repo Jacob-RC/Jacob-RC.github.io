@@ -1,6 +1,6 @@
 import { parseArticle } from './parseArticle';
 const articles = import.meta.glob('../content/articles/*.md', { query: '?raw', import: 'default', eager: true });
-export const origin = 'https://jacobc.us';
+export const origin = 'https://jacob-rc.github.io';
 export const headline = 'Random thoughts, life lessons, and a smattering of high school ramblings';
 export const description = 'Notes on business, computer science, and a growing interest in startups and philosophy.';
 export const posts = Object.entries(articles).map(([filename, source]) => parseArticle(filename, source)).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).map(post => ({
