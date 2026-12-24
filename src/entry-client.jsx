@@ -1,7 +1,11 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
+import '@fontsource/jersey-10/latin-400.css';
 import './styles.css';
+import './library.css';
+import './reader.css';
+import './about.css';
 const root = document.getElementById('root');
 const app = <App path={window.location.pathname} />;
-if (root.hasChildNodes()) hydrateRoot(root, app);
+if (root.firstElementChild) hydrateRoot(root, app);
 else createRoot(root).render(app);

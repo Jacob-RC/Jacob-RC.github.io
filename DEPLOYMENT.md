@@ -45,7 +45,7 @@ date: "2026-11-23"
 Your article here.
 ```
 
-The filename becomes `/posts/my-title/`. New articles appear automatically, newest first. Place images in `public/media/` and reference `/media/filename.jpg`. Edit the About page in `src/App.jsx` and curated carousel selections in `src/data.js`.
+The filename becomes `/posts/my-title/`. New articles appear automatically, newest first. Place images in `public/media/` and reference `/media/filename.jpg`. Edit the About page in `src/App.jsx` and pinned recommendations in `src/data.js`.
 
 Before pushing:
 
@@ -64,7 +64,7 @@ Commit the source and lockfile, not `dist/`, `.server/`, or `node_modules/`. Pus
 1. Check out the commit and install Node/pnpm.
 2. Install the exact dependencies using the committed lockfile.
 3. Build client assets and prerender every article, About, archive, and 404 page.
-4. Test hydration, navigation, carousel controls, article preservation, metadata, and local references.
+4. Test hydration, navigation, library interactions, article preservation, metadata, and local references.
 5. On `main` only, upload the verified `dist/` artifact and deploy it to the `github-pages` environment.
 
 Pull requests validate without publishing. Failed builds/tests cannot deploy. Publishing jobs have `pages: write` and `id-token: write`; the build job only reads source. The repository's deployment permissions and environment protection rules still apply.

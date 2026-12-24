@@ -10,66 +10,164 @@ async function mount(path, reduced = false) {
   globalThis.window = dom.window;
   globalThis.document = dom.window.document;
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-  window.matchMedia = () => ({ matches: reduced, addEventListener() {}, removeEventListener() {} });
+  window.matchMedia = query => ({ matches: reduced && query === '(prefers-reduced-motion: reduce)', addEventListener() {}, removeEventListener() {} });
   const errors = [];
   let root;
   await act(async () => { root = hydrateRoot(document.getElementById('root'), React.createElement(App, { path }), { onRecoverableError: error => errors.push(error) }); });
   const dispatch = async (element, event) => act(async () => { element.dispatchEvent(event); });
-  const click = element => dispatch(element, new window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
-  const pointer = (element, type, x) => {
-    const event = new window.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x });
-    Object.defineProperties(event, { pointerId: { value: 1 }, pointerType: { value: 'mouse' } });
-    return dispatch(element, event);
+  const click = async (element, options = {}) => {
+    const event = new window.PointerEvent('click', { bubbles: true, cancelable: true, ...options });
+    // Record React's decision before blocking navigation in jsdom.
+    let prevented;
+    window.addEventListener('click', () => {
+      prevented = event.defaultPrevented;
+      event.preventDefault();
+    }, { once: true });
+    await dispatch(element, event);
+    return prevented;
   };
-  return { errors, dispatch, click, pointer, async close() { await act(async () => root.unmount()); dom.window.close(); } };
+  return { errors, dispatch, click, async close() { await act(async () => root.unmount()); dom.window.close(); } };
 }
 
-test('React hydrates the archive and supports buttons, keyboard, dragging and reduced motion', async () => {
+test('The library hydrates and previews books on hover and keyboard focus', async () => {
+  const app = await mount('/');
+  try {
+    assert.deepEqual(app.errors, []);
+    const book = document.querySelector('.book');
+    await app.dispatch(book, new window.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    const tooltip = book.querySelector('[role="tooltip"]');
+    assert.equal(book.getAttribute('aria-describedby'), tooltip.id);
+    assert.equal(tooltip.querySelector('strong').textContent, book.getAttribute('aria-label'));
+    assert(tooltip.querySelector('strong').nextSibling.textContent.trim().length > 0);
+    await app.dispatch(book, new window.PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }));
+    assert(!document.querySelector('[role="tooltip"]'));
+    await act(async () => book.focus());
+    assert(book.querySelector('[role="tooltip"]'));
+    await app.dispatch(book, new window.KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
+    assert(!book.hasAttribute('aria-describedby'));
+    assert(!document.querySelector('[role="tooltip"]'));
+  } finally { await app.close(); }
+});
+
+test('Books and recommendations open the matching book and reset on history restoration', async () => {
+  const app = await mount('/');
+  try {
+    for (const link of [document.querySelector('.book'), document.querySelector('.note')]) {
+      assert(await app.click(link));
+      assert.equal(document.querySelector('.book.opening').href, link.href);
+      await app.dispatch(window, new window.Event('pageshow'));
+      assert(!document.querySelector('.opening, .backdrop'));
+    }
+  } finally { await app.close(); }
+});
+
+test('Touch previews a book on the first tap and opens it on the second', async () => {
+  const app = await mount('/');
+  try {
+    const book = document.querySelector('.book');
+    assert(await app.click(book, { pointerType: 'touch' }));
+    assert(book.querySelector('[role="tooltip"]'));
+    assert(!document.querySelector('.opening'));
+    assert(await app.click(book, { pointerType: 'touch' }));
+    assert(book.classList.contains('opening'));
+    assert(!document.querySelector('[role="tooltip"]'));
+  } finally { await app.close(); }
+});
+
+test('Modified clicks and reduced motion preserve native links', async () => {
   for (const reduced of [false, true]) {
     const app = await mount('/', reduced);
     try {
-      assert.deepEqual(app.errors, []);
-      const track = document.querySelector('.carousel-track');
-      Object.defineProperty(track, 'clientWidth', { value: 400 });
-      track.scrollTo = options => { track.lastScroll = options; track.scrollLeft = options.left; track.dispatchEvent(new window.Event('scroll')); };
-      let captured = false;
-      track.setPointerCapture = () => { captured = true; };
-      track.hasPointerCapture = () => captured;
-      track.releasePointerCapture = () => { captured = false; };
-      const [previous, next] = document.querySelectorAll('.carousel-controls button');
-      assert(previous.disabled);
-      await app.click(next);
-      assert.equal(document.querySelector('.feature-index').textContent, '02 / 03');
-      assert.equal(track.lastScroll.behavior, reduced ? 'instant' : 'smooth');
-      await app.dispatch(track, new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-      assert(next.disabled);
-      await app.click(previous);
-      await app.pointer(track, 'pointerdown', 300);
-      await app.pointer(track, 'pointermove', 50);
-      assert(track.classList.contains('is-dragging'));
-      await app.pointer(track, 'pointerup', 50);
-      assert.equal(track.scrollLeft, 800);
-      assert(!track.classList.contains('is-dragging'));
-      const event = new window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
-      await app.dispatch(track.querySelector('a'), event);
-      assert(event.defaultPrevented, 'Dragging must not open an article');
+      for (const link of [document.querySelector('.book'), document.querySelector('.note')]) {
+        assert.equal(await app.click(link, { metaKey: !reduced }), false);
+        assert(!document.querySelector('.opening'));
+      }
     } finally { await app.close(); }
   }
 });
 
-test('React hydrates Markdown articles and resets exit state on history restoration', async () => {
-  const app = await mount(posts[0].path);
+test('Back to library closes a directly linked article into the matching year and returns focus', async () => {
+  const post = posts.at(-1);
+  const app = await mount(post.path);
   try {
-    assert.deepEqual(app.errors, []);
-    assert(document.querySelector('.post-content').textContent.trim().length > 0);
-    const article = document.querySelector('.article-view');
-    await app.click(document.querySelector('.back'));
-    assert(article.classList.contains('is-leaving'));
-    await app.dispatch(window, new window.Event('pageshow'));
-    assert(!article.classList.contains('is-leaving'));
+    let frame;
+    window.requestAnimationFrame = callback => { frame = callback; };
+    window.cancelAnimationFrame = () => {};
+    const back = document.querySelector('.article-view .back');
+    assert.equal(await app.click(back, { metaKey: true }), false);
+    assert(await app.click(back));
+    assert(document.querySelector('.closing .front-board'));
+    await act(async () => frame());
+    const book = document.querySelector('.returning .opening');
+    assert.equal(book.id, post.slug);
+    assert.equal(book.closest('.bookshelf').querySelector('h2').textContent, post.date.slice(0, 4));
+    await app.dispatch(book.querySelector('.volume'), new window.Event('animationend', { bubbles: true }));
+    assert.equal(document.activeElement, book);
+    assert(!document.querySelector('.closing, .returning, .opening, .backdrop'));
+    assert.equal(window.location.pathname, '/');
   } finally { await app.close(); }
 });
 
+test('The reader hydrates Markdown and turns spreads by button and keyboard', async () => {
+  const app = await mount(posts[0].path);
+  try {
+    assert.deepEqual(app.errors, []);
+    const article = document.querySelector('.article-view');
+    assert.equal(article.querySelector('.back').getAttribute('href'), `/#${posts[0].slug}`);
+    const flow = article.querySelector('.page-flow');
+    assert(flow.querySelector('.post-content').textContent.trim().length > 0);
+    flow.style.columnCount = '2';
+    flow.style.columnGap = '40px';
+    Object.defineProperties(flow, { clientWidth: { value: 960 }, scrollWidth: { value: 1960 } });
+    await app.dispatch(window, new window.Event('resize'));
+
+    const previous = article.querySelector('.reader-controls [aria-label="Previous page"]');
+    const next = article.querySelector('.reader-controls [aria-label="Next page"]');
+    const status = article.querySelector('[aria-live="polite"]');
+    const first = status.textContent;
+    assert(previous.disabled && !next.disabled);
+    await app.click(next);
+    assert(!previous.disabled && next.disabled);
+    assert.notEqual(status.textContent, first);
+    await app.dispatch(article, new window.KeyboardEvent('keydown', { bubbles: true, key: 'ArrowLeft' }));
+    assert(previous.disabled && !next.disabled);
+    assert.equal(status.textContent, first);
+  } finally { await app.close(); }
+});
+
+test('Scrolling over code turns a book page and scrollable tables still scroll first', async () => {
+  const app = await mount(posts.find(post => post.markdown.includes('```')).path);
+  try {
+    const flow = document.querySelector('.page-flow');
+    const status = document.querySelector('.reader-controls [aria-live]');
+    const code = flow.querySelector('pre code');
+    const block = document.createElement('table');
+    flow.append(block);
+    Object.defineProperties(flow, { clientWidth: { value: 320 }, scrollWidth: { value: 960 } });
+    Object.defineProperties(block, { clientHeight: { value: 100 }, scrollHeight: { value: 300 } });
+    await app.dispatch(window, new window.Event('resize'));
+    const scroll = (timeStamp, deltaY, options = {}, target = flow) => {
+      const event = new window.WheelEvent('wheel', { bubbles: true, deltaY, ...options });
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+      return app.dispatch(target, event);
+    };
+    await scroll(0, 100, { ctrlKey: true });
+    await scroll(10, 90, { deltaX: 110 });
+    await scroll(20, 26, {}, code);
+    assert.equal(status.textContent, '1 / 3');
+    await scroll(30, 34, {}, code);
+    await scroll(80, 100, {}, code);
+    assert.equal(status.textContent, '2 / 3');
+    await scroll(350, 100, {}, block);
+    block.scrollTop = 200;
+    await scroll(400, 100, {}, block);
+    assert.equal(status.textContent, '2 / 3');
+    await scroll(700, 100, {}, block);
+    assert.equal(status.textContent, '3 / 3');
+    await scroll(800, -3, { deltaMode: 1 });
+    assert.equal(status.textContent, '2 / 3');
+  } finally { await app.close(); }
+});
 
 test('Markdown front matter supplies metadata without appearing in the body', async () => {
   const { parseArticle } = await import('../src/parseArticle.js');

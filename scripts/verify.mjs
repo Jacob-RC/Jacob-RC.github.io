@@ -20,7 +20,8 @@ for (const post of posts) {
     for (const tag of ['img', 'a', 'strong', 'em', 'del']) assert.equal(current(`.post-content ${tag}`).length, old(`.post-content ${tag}`).length, `${post.slug}: ${tag}`);
   }
   assert.equal(current('title').text(), `${post.title} | Jacob’s notebook`);
-  assert.equal(current('.article-view').length, 1);
+  assert.equal(current('.article-view .page-flow .post-content').length, 1);
+  assert.equal(current('.article-view .back').attr('href'), `/#${post.slug}`);
 }
 let links = 0;
 async function verifyDirectory(directory) {
@@ -46,23 +47,40 @@ async function verifyDirectory(directory) {
 }
 await verifyDirectory('dist');
 const home = load(await readFile('dist/index.html', 'utf8'));
-assert.equal(home('.carousel-slide').length, 3);
-assert.equal(home('.article-row').length, posts.length);
+const years = [...new Set(posts.map(post => post.date.slice(0, 4)))].sort().reverse();
+const shelves = home('.bookshelf');
+assert.equal(shelves.length, years.length, 'One shelf per publication year');
+for (const [index, year] of years.entries()) {
+  const shelf = shelves.eq(index);
+  assert.equal(shelf.find('h2').text().trim(), year);
+  const books = shelf.find('a.book').toArray();
+  const expected = posts.filter(post => post.date.startsWith(year));
+  assert.deepEqual(books.map(book => home(book).attr('href')), expected.map(post => post.path), `${year} shelf order`);
+  assert.deepEqual(books.map(book => home(book).attr('aria-label')), expected.map(post => post.title));
+}
+const picks = home('.board a.note').toArray();
+assert.equal(picks.length, 3);
+assert.equal(new Set(picks.map(note => home(note).attr('href'))).size, 3);
+for (const note of picks) {
+  const post = posts.find(post => post.path === home(note).attr('href'));
+  assert.equal(home(note).text().trim(), post.title);
+}
+assert.equal(home('#writing, .article-row, a[href="/#writing"]').length, 0);
 assert.equal(home('a[href="mailto:chenjacob@outlook.com"]').length, 1);
 console.log(`Verified all ${posts.length} articles, Markdown formatting, heading anchors, metadata, and ${links} local references.`);
 const about = load(await readFile('dist/about/index.html', 'utf8'));
 assert.equal(home('.about').length, 0);
 assert.equal(home('nav a[href="/about/"]').length, 1);
 assert.equal(about('.about-copy h1').length, 1);
+assert.equal(about('.portrait img').length, 1);
+assert.equal(about('.about-hobbies li .pixel-icon').length, 4);
 assert(about('.about-copy').text().trim().length > 0);
 assert.equal(about('meta[name="description"]').attr('content'), about('.about-copy p').first().text().slice(0, 250));
 assert.equal(about('title').text(), 'About Jacob | Jacob’s notebook');
 assert.equal(about('nav a[aria-current="page"]').attr('href'), '/about/');
 console.log('Verified dedicated About page, navigation, and removal from homepage.');
 assert.equal(about('.about-hobbies li').length, 4);
-assert.equal(about('.about-communities li').length, 4);
-assert.equal(about('.community-icon svg').length, 4);
+assert.equal(about('.about-communities').length, 0);
 assert(about('.about-copy').text().includes('A current Junior at the University of Michigan'));
-assert(about('.about-communities').text().includes('VP Ed'));
-assert(about('.about-communities').text().includes('Co-president'));
-console.log('Verified React bio, four hobbies, and four community icons with roles.');
+assert.doesNotMatch(about('.about-copy').text(), /on campus/i);
+console.log('Verified About bio and four hobbies without the campus section.');

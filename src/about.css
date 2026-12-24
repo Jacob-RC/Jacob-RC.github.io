@@ -1,0 +1,115 @@
+.about-page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: calc(100svh - clamp(64px, 5.1vw, 82px));
+  padding: 44px 7% 30px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 36px;
+  background: #301932 url('/library/desk.webp') center / 100% 100%;
+  font: 400 23px/1 var(--pixel);
+}
+.about-profile {
+  width: min(100%, 1020px);
+  padding: 12px;
+  border: 4px solid #231127;
+  background: #a95028;
+  box-shadow: inset 0 0 0 3px #f9ac4d, inset 0 -6px #773421, 0 6px #572535, 0 10px #1b1027;
+}
+.about-copy {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  align-items: center;
+  gap: clamp(26px, 3.2vw, 48px);
+  padding: clamp(22px, 2.8vw, 40px);
+  color: #392238;
+  background: #ffebc2;
+  border: 4px solid #542638;
+  box-shadow: inset 0 0 0 4px #e7a95f, inset 0 0 0 8px #ffd58b;
+}
+.portrait {
+  display: grid;
+  justify-items: center;
+}
+.portrait-art {
+  position: relative;
+  width: 100%;
+  border: 4px solid #321930;
+  box-shadow: 0 0 0 3px #ce743c, 0 0 0 6px #622736, 0 5px 0 6px #d39257;
+}
+.portrait img {display: block; width: 100%; height: auto}
+.portrait-art .twinkles {inset: 0}
+.portrait-art .twinkles i:nth-child(1) {left: 65.2%; top: 4.7%; width: 6%}
+.portrait-art .twinkles i:nth-child(2) {left: 80.6%; top: 25.7%; width: 6%}
+.portrait-art .twinkles i:nth-child(3) {left: 93%; top: 24%; width: 3.5%}
+.portrait-art .candlelight i:nth-child(1) {left: 89.2%; top: 68.5%; width: 3%; height: 4.8%}
+.portrait-art .candlelight i:nth-child(2) {left: 95.1%; top: 61.4%; width: 3.3%; height: 5.4%}
+.desk-lights {z-index: -1}
+.desk-lights.candlelight i:nth-child(1) {left: 5.3%; top: 7.7%; width: 3%; height: 9%}
+.desk-lights.candlelight i:nth-child(2) {left: 12.9%; top: 15.9%; width: 2.2%; height: 6.6%}
+.desk-lights.candlelight i:nth-child(3) {left: 8.5%; top: 30.8%; width: 1.9%; height: 4.6%}
+.desk-lights.candlelight i:nth-child(4) {left: 94.1%; top: 76.8%; width: 2.8%; height: 9.3%}
+.portrait h1 {
+  margin: 0;
+  position: relative;
+  padding: .12em .65em .2em;
+  font: 400 clamp(31px, 3.4vw, 46px)/1 var(--pixel);
+  color: #fff1c7;
+  background: #232957;
+  text-shadow: 2px 3px #151334;
+  border: 3px solid #ffbc54;
+  box-shadow: inset 0 -5px #161638, 0 0 0 4px #321930, 0 7px #aa5c32;
+}
+.hearts {display: flex; gap: .26em; font-size: clamp(21px, 2vw, 28px); margin-top: 1em}
+@media (prefers-reduced-motion: no-preference) {
+  .hearts .pixel-icon {animation: heart-wave 7s steps(4) infinite}
+  .hearts .pixel-icon:nth-child(2) {animation-delay: .13s}
+  .hearts .pixel-icon:nth-child(3) {animation-delay: .26s}
+  .hearts .pixel-icon:nth-child(4) {animation-delay: .39s}
+  .hearts .pixel-icon:nth-child(5) {animation-delay: .52s}
+  @keyframes heart-wave {
+    0%, 8%, 100% {transform: none}
+    4% {transform: translateY(-.24em) scale(1.12)}
+  }
+}
+.about-story h2 {
+  margin: 0 0 .23em;
+  display: flex;
+  align-items: center;
+  gap: .25em;
+  color: #622936;
+  font: 400 36px/1 var(--pixel);
+}
+.about-story h2::after {content: ""; flex: 1; margin-left: .2em; height: 3px; background: #db9150; box-shadow: 0 3px #ffcf87}
+.about-story h2 .pixel-icon {width: .9em; height: .9em}
+.about-story p {font: 17px/1.5 Georgia, serif; margin: 0}
+.about-story p + h2 {margin-top: .58em}
+.about-hobbies {padding: 0; margin: .55em 0 .85em; list-style: none; display: grid; gap: 9px}
+.about-hobbies li {display: flex; align-items: center; gap: 14px; line-height: 1.05}
+.about-hobbies .pixel-icon {
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  background: #ffd893;
+  border: 2px solid #9a4d2b;
+  box-shadow: inset 0 3px #edab61, 0 2px #fff8cb;
+}
+@media (max-width: 940px) {
+  .about-page {padding-inline: 4%}
+  .about-copy {grid-template-columns: 32% 1fr}
+  .about-story p {font-size: 16px}
+  .about-hobbies {font-size: 21px}
+}
+@media (max-width: 740px) {
+  .about-page {padding: 28px 4%; gap: 28px; background-size: cover; background-position: left top}
+  .desk-lights {right: auto; height: 100%; aspect-ratio: 1672 / 941}
+  .about-profile {max-width: 540px; padding: 7px}
+  .about-copy {grid-template-columns: 1fr; padding: 28px 20px; gap: 20px}
+  .portrait-art {width: min(72%, 230px)}
+  .portrait h1 {font-size: 34px}
+  .hearts {font-size: 18px; margin-top: .95em}
+  .about-story h2 {font-size: 32px}
+  .about-hobbies li {gap: 10px}
+}
