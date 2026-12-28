@@ -38,7 +38,7 @@ test('The library hydrates and previews books on hover and keyboard focus', asyn
     const tooltip = book.querySelector('[role="tooltip"]');
     assert.equal(book.getAttribute('aria-describedby'), tooltip.id);
     assert.equal(tooltip.querySelector('strong').textContent, book.getAttribute('aria-label'));
-    assert(tooltip.querySelector('strong').nextSibling.textContent.trim().length > 0);
+    assert.equal(tooltip.querySelector('strong').nextSibling.textContent, posts[0].description);
     await app.dispatch(book, new window.PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }));
     assert(!document.querySelector('[role="tooltip"]'));
     await act(async () => book.focus());
@@ -135,6 +135,42 @@ test('The reader hydrates Markdown and turns spreads by button and keyboard', as
   } finally { await app.close(); }
 });
 
+test('Phone swipes turn pages, preserve progress on rotation and leave zoomed panning alone', async () => {
+  const app = await mount(posts[0].path);
+  try {
+    const flow = document.querySelector('.page-flow');
+    const status = document.querySelector('.reader-controls [aria-live]');
+    const resize = async (width, columns, pages) => {
+      flow.style.columnCount = String(columns);
+      Object.defineProperties(flow, {
+        clientWidth: { value: width, configurable: true },
+        scrollWidth: { value: width * pages / columns, configurable: true },
+      });
+      await app.dispatch(window, new window.Event('resize'));
+    };
+    const swipe = async (dx, dy) => {
+      const start = { clientX: 150, clientY: 200 };
+      const end = { clientX: 150 + dx, clientY: 200 + dy };
+      await app.dispatch(flow, new window.TouchEvent('touchstart', { bubbles: true, touches: [start] }));
+      await app.dispatch(flow, new window.TouchEvent('touchend', { bubbles: true, changedTouches: [end] }));
+    };
+    await resize(300, 1, 4);
+    await swipe(-100, 0);
+    await swipe(0, -100);
+    assert.equal(status.textContent, '3 / 4');
+    await resize(600, 2, 8);
+    assert.equal(status.textContent, '5–6 / 8');
+    await resize(300, 1, 4);
+    assert.equal(status.textContent, '3 / 4');
+    window.visualViewport = { scale: 2 };
+    await swipe(0, 100);
+    assert.equal(status.textContent, '3 / 4');
+    window.visualViewport.scale = 1;
+    await swipe(100, 0);
+    assert.equal(status.textContent, '2 / 4');
+  } finally { await app.close(); }
+});
+
 test('Scrolling over code turns a book page and scrollable tables still scroll first', async () => {
   const app = await mount(posts.find(post => post.markdown.includes('```')).path);
   try {
@@ -171,12 +207,17 @@ test('Scrolling over code turns a book page and scrollable tables still scroll f
 
 test('Markdown front matter supplies metadata without appearing in the body', async () => {
   const { parseArticle } = await import('../src/parseArticle.js');
-  const post = parseArticle('content/articles/example.md', '---\ntitle: "Notes: ideas & lessons"\ndate: "2026-11-22"\n---\n\nHello world.');
+  const post = parseArticle('content/articles/example.md', '---\ntitle: "Notes: ideas & lessons"\ndate: "2026-11-22"\ndescription: "A preview: first impressions."\n---\n\nHello world.');
   assert.equal(post.title, 'Notes: ideas & lessons');
   assert.equal(post.date, '2026-11-22');
+  assert.equal(post.description, 'A preview: first impressions.');
   assert.equal(post.path, '/posts/example/');
   assert.equal(post.markdown, 'Hello world.');
   assert.equal(post.minutes, 1);
+  const header = '---\ntitle: Test\ndate: "2026-11-22"\n';
+  assert.equal(parseArticle('short.md', header + '---\nFirst line.\nSecond line.').description, 'First line.');
+  assert.equal(parseArticle('long.md', header + '---\n' + 'x'.repeat(150)).description, 'x'.repeat(140));
+  assert.throws(() => parseArticle('bad.md', header + 'description: " "\n---\nBody'), /description/);
   assert.throws(() => parseArticle('bad.md', 'No metadata'), /front matter/);
   assert.throws(() => parseArticle('bad.md', '---\ntitle: Test\ndate: nope\n---\nBody'), /date/);
   assert.throws(() => parseArticle('bad.md', '---\ndate: "2026-11-22"\n---\nBody'), /title/);

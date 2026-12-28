@@ -3,9 +3,32 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#10132e" />
+<meta name="theme-color" content="#131432" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <!--page-head-->
 </head>
-<body><div id="root"><!--app-html--></div><script type="module" src="/src/entry-client.jsx"></script></body>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="moonlight" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <!-- Shift the wood to violet and keep the blue night sky. -->
+    <feColorMatrix result="indigo" values=".4   .095 .14 0 .006
+                                           .095 .4   .24 0 .003
+                                           .47  .24  .82 0 .025
+                                           0    0    0   1 0" />
+    <!-- The alpha rows pick out green foliage and warm highlights. -->
+    <feColorMatrix in="SourceGraphic" values=".25 .2   0    0  0
+                                              .12 1.07 .05  0  0
+                                              .19 .67  .37  0  0
+                                             -4   6   -2.4  0 -.1" />
+    <feBlend in2="indigo" result="foliage" />
+    <feColorMatrix in="SourceGraphic" values="1  0  0 0  0
+                                              0  1  0 0  0
+                                              0  0  1 0  0
+                                              .6 4 -1 0 -2.42" />
+    <feBlend in2="foliage" />
+  </filter>
+</svg>
+<div id="root"><!--app-html--></div>
+<script type="module" src="/src/entry-client.jsx"></script>
+</body>
 </html>

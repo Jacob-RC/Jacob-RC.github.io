@@ -1,6 +1,7 @@
 ---
 title: "Who Makes Money in Card Games?"
 date: "2023-07-01T14:57:31-07:00"
+description: "A look at who makes money in card games, from players and collectors to local shops."
 minutes: 9
 ---
 

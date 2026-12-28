@@ -62,9 +62,9 @@ export default function App({ path }) {
     if (canonical) canonical.href = origin + route.path;
   }, [home, post, route.path]);
 
-  const read = (book, cloth) => {
+  const read = book => {
     window.history.pushState({ fromShelf: true, shelfY: window.scrollY }, '', book.path);
-    setRoute({ path: book.path, cloth });
+    setRoute({ path: book.path, opening: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   const back = () => {
@@ -80,7 +80,7 @@ export default function App({ path }) {
 
   return <>
     {post && <Article key={post.slug} post={post} next={posts[(index + 1) % posts.length]}
-      cloth={route.cloth} closing={home} onBack={back} />}
+      opening={route.opening} closing={home} onBack={back} />}
     {(!post || home) && <div>
       <a className="skip" href="#main">Skip to content</a>
       <header className="header">

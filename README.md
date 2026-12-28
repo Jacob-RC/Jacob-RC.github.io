@@ -29,11 +29,11 @@ Tests exercise React hydration, book previews on hover, tap and keyboard focus, 
 
 - `src/App.jsx`: layout, homepage, and return-home transitions.
 - `src/Article.jsx` and `src/reader.css`: Markdown book reader with one or two pages, page turns and section links.
-- `src/Library.jsx` and `src/library.css`: interactive books, previews, pinned recommendations and CSS 3D animation.
+- `src/Library.jsx` and `src/library.css`: interactive pixel art books, previews, pinned recommendations and 2D animation.
 - `src/Reveal.jsx`: scroll reveals with reduced-motion support and cleanup.
 - `src/styles.css`: shared night theme and responsive layouts.
 - `src/data.js`: article metadata, Markdown imports, book labels and recommendations.
-- `content/articles/*.md`: article bodies with title, date, and optional reading time in YAML front matter.
+- `content/articles/*.md`: article bodies with title, date, optional description and reading time in YAML front matter.
 - `content/*.original.html`: archival snapshots used only for migration verification.
 - `public/`: favicon, article images and pixel art for the library.
 - `scripts/*.mjs`: JavaScript build and verification tools.
@@ -52,6 +52,7 @@ Start each Markdown file with:
 ---
 title: "My new article"
 date: "2026-11-22"
+description: "What I learned from building my first app."
 ---
 
 Write your article here.
@@ -59,7 +60,9 @@ Write your article here.
 
 The filename determines the URL (my-new-article.md becomes /posts/my-new-article/). Titles and publication dates are read directly from front matter; dates may include an ISO timestamp and timezone. Optional minutes preserves a specific reading-time label; otherwise it is estimated from the body. Articles are discovered automatically and sorted newest first. Run pnpm dev to preview or pnpm build to compile the pages. Original articles retain their full timestamps and reading times.
 
-Every article gets a book automatically. In `src/data.js`, you can give a slug a short spine title, an icon from `public/library/icons.svg`, and a preview in `bindings`. The defaults use the article title, book icon, and opening line. The three slugs in `picks` control the pinned recommendations.
+Every article gets a book automatically. Set `description` in the Markdown front matter to control the preview when readers hover over or tap the book. If you omit it, the preview uses up to 140 characters from the first nonempty line of the article.
+
+In `src/data.js`, you can give a slug a short spine title and an icon from `public/library/icons.svg` in `bindings`. The defaults use the article title and book icon. The three slugs in `picks` control the pinned recommendations.
 
 ## Editing your About page
 

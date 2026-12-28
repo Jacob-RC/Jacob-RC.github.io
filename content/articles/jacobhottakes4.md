@@ -1,6 +1,7 @@
 ---
 title: "DECA qualifying business classes. Which ones should I take?"
 date: "2024-05-20T18:45:24-07:00"
+description: "My take on six classes that qualify for Newport DECA, from introductory marketing to business law."
 minutes: 7
 ---
 

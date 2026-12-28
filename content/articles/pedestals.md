@@ -1,6 +1,7 @@
 ---
 title: "Pedestals"
 date: "2026-11-23"
+description: "What I’ve missed by putting certain schools, people, and jobs on a pedestal."
 ---
 
 Pedestals are such an interesting word. By definition, they’re not remarkable:

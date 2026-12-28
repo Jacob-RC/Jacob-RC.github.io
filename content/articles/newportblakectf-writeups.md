@@ -1,6 +1,7 @@
 ---
 title: "NewportBlakeCTF Writeups"
 date: "2023-12-11T17:43:04-08:00"
+description: "A look behind the scenes at the challenges I wrote for our first cybersecurity competition."
 minutes: 11
 ---
 

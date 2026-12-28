@@ -1,6 +1,7 @@
 ---
 title: "Debunking the Myths of Summer College Prep Programs: Are they Really Worth It?"
 date: "2023-12-17T19:41:34-08:00"
+description: "What goes on at summer college programs, how much prestige matters, and what you can do for less."
 minutes: 7
 ---
 

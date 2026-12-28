@@ -1,6 +1,7 @@
 ---
 title: "TJCTF24 Crypto Writeups"
 date: "2024-05-20T18:59:37-07:00"
+description: "How I approached two cryptography challenges at TJCTF 2024, with code and lessons along the way."
 minutes: 5
 ---
 

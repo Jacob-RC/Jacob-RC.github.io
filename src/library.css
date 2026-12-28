@@ -8,8 +8,8 @@
   padding: 0 max(5%, (100% - 1520px) / 2);
   height: clamp(64px, 5.1vw, 82px);
   font: 400 clamp(23px, 1.75vw, 29px)/1 var(--pixel);
-  background: #101432;
-  border-bottom: 3px solid #303761;
+  background: #131432;
+  border-bottom: 3px solid var(--line);
 }
 .wordmark {font: 400 1.36em/1 var(--pixel)}
 .wordmark.small {gap: 0}
@@ -29,6 +29,7 @@
 
 .home footer, .profile-site footer {width: min(88%, 1086px); margin-inline: auto}
 .home footer {margin-top: 3rem}
+footer p, footer .footer-email, footer > a:last-child {font: clamp(16px, 5vw, 18px)/1.25 var(--pixel)}
 .library {
   --room-height: max(597px, 56.28cqw);
   --study: url('/library/study.webp');
@@ -38,14 +39,38 @@
   margin: auto;
   font: 400 1rem/1 var(--pixel);
 }
+/* Give the introduction more wall space without resizing the lower shelves. */
+@media (min-width: 901px) {
+  .room, .room + .bookshelf, .board, .shelf-hint {--room-height: max(597px, 66cqw)}
+}
 .room {
   position: relative;
   height: var(--room-height);
   background: var(--study) center / 100% 100%;
 }
+.room::before, .room::after, .cabinet, .cabinet::before, .board::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.room::before, .room::after, .cabinet::before, .board::before {
+  content: "";
+  background: inherit;
+}
+.room::before, .cabinet::before, .board::before {filter: url(#moonlight)}
+/* Leave the original wood visible through the night lighting. */
+.room::before {
+  mask-image: radial-gradient(ellipse 12% 13% at 14% 15%, transparent 36%, black 90%),
+    radial-gradient(ellipse 4.5% 8% at 17.65% 30%, transparent 21%, black 95%),
+    linear-gradient(black 77.7%, transparent 78.2%);
+  mask-composite: intersect;
+}
+.room::after {
+  clip-path: polygon(3% 19%, 23% 19%, 23% 27%, 6% 27%, 6% 34%, 22% 34%, 22% 37.6%, 68.2% 37.6%, 68.2% 78%, 10.5% 78%, 10.5% 44%, 9.6% 44%, 9.6% 37.6%, 3% 37.6%);
+}
 .intro {
   position: absolute;
-  inset: 7% 26% 62%;
+  inset: 0 25% 62% 28%;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -54,11 +79,11 @@
 }
 .intro h1 {
   margin: 0;
-  color: #fff2c8;
-  font: 400 8cqw/.9 var(--pixel);
-  text-shadow: 0 .04em #df9051, 0 .08em #43203a, 0 .12em #0a0920;
+  color: #fff5d8;
+  font: 400 7cqw/.9 var(--pixel);
+  text-shadow: 0 .05em #65418a;
 }
-.intro p {font-size: 2cqw; text-wrap: balance; max-width: 38cqw; margin: .55em 0 0; line-height: 1.1}
+.intro p {font-size: 2cqw; text-wrap: balance; max-width: 45cqw; margin: .6em 0 0 1cqw; line-height: 1.2}
 .twinkles {position: absolute; pointer-events: none}
 .twinkles i {
   position: absolute;
@@ -160,13 +185,13 @@
     width: 1.32%;
     height: 4.14%;
     background: radial-gradient(ellipse at 50% 60%, #fffade 38%, #ffde77 55%, transparent 78%);
-    mix-blend-mode: overlay;
+    mix-blend-mode: screen;
     animation: lantern-flicker 2.4s steps(3) infinite;
   }
   .lantern-light::before {
     content: "";
     position: absolute;
-    inset: -95% -210%;
+    inset: -150% -290%;
     background: radial-gradient(closest-side, #ffc24ab3, #ff962478 50%, transparent);
   }
   .bookshelf .lantern-light {
@@ -232,18 +257,20 @@
 .bookshelf {
   position: relative;
   height: calc(var(--room-height) * .446);
-  background: url('/library/shelves.webp') top / 100% var(--room-height) no-repeat;
   --edge: clamp(2px, .2cqw, 4px);
 }
-.bookshelf:nth-of-type(odd) {
-  height: calc(var(--room-height) * .554);
-  background-position: bottom;
+.cabinet {background: url('/library/shelves.webp') top / 100% var(--room-height) no-repeat}
+.cabinet::before {
+  clip-path: inset(13% 0 6%);
+  mask-image: linear-gradient(to right, black 15.6%, transparent 16.2% 19%, black 20.8% 79.5%, transparent 81% 83.3%, black 84%);
 }
+.bookshelf:nth-of-type(odd) {height: calc(var(--room-height) * .554)}
+.bookshelf:nth-of-type(odd) .cabinet {background-position: bottom}
+.bookshelf:nth-of-type(odd) .cabinet::before {clip-path: inset(10% 0 19%)}
 .room + .bookshelf {
   position: absolute;
   inset: 0 0 auto;
   height: var(--room-height);
-  background: none;
 }
 .bookshelf h2 {
   position: absolute;
@@ -252,12 +279,12 @@
   transform: translate(-50%, -50%);
   margin: 0;
   padding: .04em 1.1em .1em;
-  color: #ffe29a;
+  color: #fff1c0;
   font: 400 max(24px, 2.35cqw)/1 var(--pixel);
   letter-spacing: .05em;
-  background: #602638;
-  border: var(--edge) solid #f1a640;
-  box-shadow: 0 0 0 var(--edge) #2a1124, 0 calc(2 * var(--edge)) #2a112477;
+  background: #28204d;
+  border: var(--edge) solid var(--lavender);
+  box-shadow: 0 0 0 var(--edge) #160f32;
 }
 .bookshelf h2::before, .bookshelf h2::after {
   content: "";
@@ -304,108 +331,87 @@
 }
 .bookshelf:nth-of-type(odd) .volumes {inset-block: 22% 19%}
 .room + .bookshelf .volumes {inset: 44.2% 35.5% 27.2% 13.6%}
+[data-cloth] {
+  --band: #72283c;
+  --lettering: #28132e;
+}
+[data-cloth="scarlet"], [data-cloth="wine"] {
+  --band: #ffbf60;
+  --lettering: #fff0c3;
+}
+[data-cloth="scarlet"] {--cloth: #b73946}
+[data-cloth="wine"] {--cloth: #952d47}
+[data-cloth="tangerine"] {--cloth: #f38a3b}
+[data-cloth="persimmon"] {--cloth: #ec713b}
+[data-cloth="gold"] {--cloth: #f9bc45}
+[data-cloth="apricot"] {--cloth: #ffca60}
+.book, .note {-webkit-tap-highlight-color: transparent}
 .book {
-  --cloth: #375ea8;
-  --band: #ffbc55;
   position: relative;
-  container-type: size;
   width: 4.6cqw;
   height: 94%;
-  color: #fff1bb;
-  font-size: max(15px, 1.46cqw);
-  text-shadow: 1px 2px #291633;
 }
-.book:nth-child(7n+2) {--cloth: #26736c; height: 84%}
-.book:nth-child(7n+3) {--cloth: #a33c45; height: 91%}
-.book:nth-child(7n+4) {--cloth: #534992; height: 97%}
-.book:nth-child(7n+5) {--cloth: #2d577f; height: 85%}
-.book:nth-child(7n+6) {--cloth: #9c4e2c; height: 80%}
-.book:nth-child(7n) {--cloth: #526739; height: 93%}
-.bookshelf:nth-of-type(even) .book:first-child {--cloth: #634582}
-.bookshelf:nth-of-type(even) .book:nth-child(3) {--cloth: #9c4e2c}
-.bookshelf:nth-of-type(even) .book:nth-child(4) {--cloth: #526739}
-.book:nth-child(3n) {--band: #ffe095}
-.book:nth-child(4n) {--band: #b1c6ff}
-.volume, .spine, .cover {position: absolute; inset: 0; pointer-events: none}
+.book:nth-child(7n+2) {height: 84%}
+.book:nth-child(7n+3) {height: 91%}
+.book:nth-child(7n+4) {height: 97%}
+.book:nth-child(7n+5) {height: 85%}
+.book:nth-child(7n+6) {height: 80%}
+.book:nth-child(7n) {height: 93%}
+.wide-covers {column-gap: 1cqw}
+.wide-covers .book {width: 10.9cqw}
+.covers .book {width: 12cqw}
 .volume {
-  transform-style: preserve-3d;
-  --shift: 0px;
-  --angle: 0deg;
-  transform: translateX(var(--shift)) perspective(900px) rotateY(var(--angle));
-  transition: transform .2s ease;
-}
-.spine, .cover {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--cloth);
-  border: var(--edge) solid #1a1026;
-}
-.spine {
-  padding-block: .38em;
-  gap: .12em;
-  border-radius: calc(2 * var(--edge)) calc(2 * var(--edge)) 0 0;
-  background-image:
-    linear-gradient(to right, #fff3c22b 9%, transparent 9% 78%, #170d3030 78% 90%, #170d3066 90%),
-    linear-gradient(#fff6cb50 2%, #fce1ba12 2% 6%, transparent 6% 91%, #18082635 91% 97%, #15092660 97%);
-  box-shadow: inset var(--edge) var(--edge) #ffcc7f44, 0 var(--edge) #421a1c88;
-}
-.spine .pixel-icon {width: 1.24em; height: 1.24em}
-.spine span {
-  writing-mode: vertical-rl;
-  text-align: center;
-  flex: 1;
-  min-height: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.spine::after {
-  content: "";
-  width: 89%;
-  height: .45em;
-  border-top: calc(1.6 * var(--edge)) solid var(--band);
-  border-bottom: var(--edge) solid var(--band);
-  box-shadow: 0 var(--edge) #21143263;
-}
-.cover {
-  inset: 0 auto 0 100%;
-  height: 100%;
-  width: 66.667cqh;
-  overflow-wrap: anywhere;
-  transform-origin: left;
-  transform: rotateY(90deg);
   justify-content: center;
-  padding: 0 .65em;
-  font-size: 8.5cqh;
+  pointer-events: none;
+  color: var(--lettering);
   text-align: center;
-  box-shadow: inset 0 0 0 .2em var(--cloth), inset 0 0 0 .32em var(--band);
+  text-wrap: balance;
+  transition: transform .14s steps(3);
 }
-.cover .pixel-icon {width: 1.75em; height: 1.75em; margin-bottom: .5em}
-/* Show the covers only where the row has room for them. */
-@media (min-width: 901px) {
-  .wide-covers .book {width: 11.5cqw}
-}
-.covers .book {width: 12cqw}
-:is(.covers, .wide-covers) .volume {
-  inset-inline: 35%;
-  --shift: -40cqw;
-  --angle: -64deg;
-}
-:is(.covers, .wide-covers) .cover {width: 92cqw; font-size: min(15cqw, 11cqh); text-wrap: balance}
-:is(.covers, .wide-covers) .book::before {
-  content: "";
+.cover, .spine, .note-paper {
   position: absolute;
-  inset: 96% 2% -1% 6%;
-  background: #290e1f99;
-  transform: skewX(-40deg);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  fill: var(--cloth);
+  color: var(--band);
 }
-:is(.covers, .wide-covers) .spine > * {visibility: hidden}
-:is(.covers, .wide-covers) .opening .cover {font-size: min(12cqw, 8.4cqh)}
-.book:hover {color: #fff1bb}
+.volume .pixel-icon {
+  width: min(38cqw, 23cqh);
+  height: min(38cqw, 23cqh);
+  margin: 0 0 5cqh 12cqw;
+}
+.volume span {
+  width: 61.5cqw;
+  margin-left: 12cqw;
+  font-size: min(15.3cqw, 11cqh);
+  overflow-wrap: anywhere;
+}
+:is(.opening, .front-board) .volume span {font-size: 11cqw}
+.spine {display: none}
+/* A narrow shelf slot shows the spine until the book is selected. */
+@container (aspect-ratio < 0.43) {
+  .volume .cover {display: none}
+  .volume .spine {display: block}
+  .volume .pixel-icon {width: 15cqh; height: 15cqh; margin: 0 0 3cqh}
+  .volume span {
+    writing-mode: vertical-rl;
+    width: auto;
+    height: 57cqh;
+    font-size: min(33cqw, 11cqh);
+    margin: 0;
+  }
+}
 .previewing {z-index: 2}
-.previewing .volume {transform: translateX(var(--shift)) perspective(900px) translate3d(-3px, -5%, 60px) rotateY(calc(var(--angle) - 6deg))}
-.previewing .spine {box-shadow: inset 0 0 0 var(--edge) #ffd073, 5px 8px #170f247d}
+.previewing .volume {transform: translateY(-6%); --band: #fff8bd}
 #book-preview {
   position: absolute;
   bottom: calc(100% + 30px);
@@ -413,22 +419,27 @@
   transform: translateX(-50%);
   width: min(330px, 92vw);
   padding: 14px 16px 16px;
-  font: 15px/1.38 var(--sans);
-  text-shadow: none;
+  font: 20px/1.12 var(--pixel);
   color: #e4e8ff;
-  background: #151936;
-  border: 3px solid #f6b658;
-  box-shadow: 0 0 0 4px #120d26, 4px 8px #0b092b66;
+  background: #1a1943;
+  border: 3px solid var(--lavender);
+  box-shadow: 0 0 0 4px #120d26;
   pointer-events: none;
 }
 #book-preview.below {top: calc(100% + 12px); bottom: auto}
-#book-preview span {font: 20px/1 var(--pixel); color: var(--accent)}
+#book-preview span {color: var(--accent)}
 #book-preview strong {display: block; font: 26px/.96 var(--pixel); color: var(--ink); margin: 6px 0 9px}
 .opening {z-index: 5}
-.opening .volume {animation: pull .52s cubic-bezier(.22,.65,.32,1) both}
+.opening .volume {
+  width: var(--cover-width);
+  left: 50%;
+  translate: -50% 0;
+  animation: pull .52s steps(9) both;
+}
 @keyframes pull {
-  25% {transform: translateX(var(--shift)) perspective(900px) translate3d(0, -10%, 140px) rotateY(calc(var(--angle) - 12deg))}
-  84%, 100% {transform: translate(var(--move-x), var(--move-y)) scale(var(--zoom-x), var(--zoom-y)) rotateY(-90deg)}
+  from {transform: scaleX(var(--shelf-scale))}
+  25% {transform: translateY(-12%)}
+  88%, 100% {transform: translate(var(--move-x), var(--move-y)) scale(var(--zoom))}
 }
 .backdrop {position: fixed; inset: 0; z-index: 4; animation: dim .52s ease-in both}
 .returning .opening .volume, .returning .backdrop {
@@ -439,38 +450,38 @@
 
 .board {
   position: absolute;
-  inset: calc(var(--room-height) * .39) 13.7% auto 71.45%;
+  inset: calc(var(--room-height) * .39) 13.5% auto 71.2%;
   height: calc(var(--room-height) * .337);
   display: grid;
   grid-template-rows: .62fr repeat(3, 1fr);
-  gap: 5%;
+  gap: 3.5%;
 }
-.board h2 {margin: 0 0 0 .4em; font: 400 2.16cqw/1 var(--pixel); color: #351525; text-shadow: 0 2px #ffb555}
+.board h2 {margin: 0 0 0 .4em; font: 400 2.16cqw/1 var(--pixel); color: #fff5da; text-shadow: 0 2px #2a1645}
 .board h2 .pixel-icon {width: .85em; height: .85em}
 .note {
   position: relative;
-  font-size: max(15px, 1.42cqw);
-  padding: .48em .45em .18em;
-  color: #34182a;
-  background: #ffe4a6;
-  border-bottom: .16em solid #da954f;
-  box-shadow: 0 0 0 2px #602b29, 4px 6px #52233195;
-  transform: rotate(-2deg);
-  transition: translate .16s;
+  isolation: isolate;
+  font-size: max(14px, 1.36cqw);
+  text-wrap: balance;
+  padding: 1em .55em .45em;
+  color: #281634;
 }
-.note:nth-child(3) {transform: rotate(2deg); background: #ffdb9d}
-.note::before {
+.note-paper {fill: #ffedc6; color: #e3a769}
+.note:nth-child(3) .note-paper {fill: #f8e5ff; color: #bf92cc}
+.note:is(:hover, :focus-visible, :active) {color: #45216a}
+.note:is(:hover, :focus-visible, :active) .note-paper {fill: #fff8dc; color: #ed985d}
+.note:is(:hover, :focus-visible, :active)::before {
   content: "";
   position: absolute;
-  top: -.15em;
-  left: 48%;
-  width: .46em;
-  height: .46em;
-  background: #fc6544;
-  border: 2px solid #45172a;
-  box-shadow: inset -2px -2px #aa2a30, 2px 2px #8b4847aa;
+  left: -.65em;
+  top: 53%;
+  width: .22em;
+  height: .22em;
+  background: var(--accent);
+  box-shadow: .22em 0 var(--accent), .44em 0 var(--accent),
+    0 -.22em var(--accent), .22em -.22em var(--accent), 0 -.44em var(--accent),
+    0 .22em var(--accent), .22em .22em var(--accent), 0 .44em var(--accent);
 }
-.note:hover, .note:focus-visible {translate: 0 -4px; color: #142578; background: #fff0c8}
 .shelf-hint {
   position: absolute;
   top: calc(var(--room-height) * .86);
@@ -496,8 +507,7 @@
 }
 .shelf-hint span + span {display: none}
 /* Continue the nearby wood grain behind the two moving trails of steam. */
-.shelf-hint::before {
-  content: "";
+.shelf-hint::before, .shelf-hint::after {
   position: absolute;
   pointer-events: none;
   left: 75.35%;
@@ -507,8 +517,14 @@
   background: var(--study) -78.8cqw calc(var(--room-height) * -.743) / 100cqw var(--room-height);
   mask-image: linear-gradient(to right, transparent, black 8% 92%, transparent);
 }
+.shelf-hint::before {content: ""}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  /* Only the top half of the steam crosses the violet pinboard. */
+  .shelf-hint::after {content: ""; filter: url(#moonlight); clip-path: inset(0 0 49%)}
+}
 .steam {
   position: absolute;
+  z-index: 1;
   pointer-events: none;
   left: 73.92%;
   top: calc(var(--room-height) * -.17);
@@ -533,12 +549,32 @@
   .shelf-hint span + span {display: inline}
 }
 @media (max-width: 900px) {
-  .library {max-width: 560px; --room-height: max(740px, 205cqw); --study: url('/library/study-mobile.webp')}
-  .room, .bookshelf, .shelf-hint {background: var(--study) top / 100% var(--room-height) no-repeat}
+  .library {max-width: 560px; --room-height: max(740px, 205cqw); --study: url('/library/study-mobile.webp'); --intro-space: 42cqw}
+  /* Split the illustration between the window and the candles so the paragraph can span the wall. */
+  .room + .bookshelf::before, .cabinet, .shelf-hint {background: var(--study) top / 100% var(--room-height) no-repeat}
+  .room {
+    margin-bottom: var(--intro-space);
+    background: linear-gradient(transparent 37%, var(--paper) 41.5%), var(--study) top / 100% var(--room-height) no-repeat;
+  }
+  .room::before {
+    mask-image: radial-gradient(ellipse 14% 14% at 15% 18%, transparent 30%, black 86%),
+      radial-gradient(ellipse 6% 7% at 19% 29%, transparent 17%, black 99%),
+      linear-gradient(black 38%, transparent 41.5%);
+  }
+  .room::after {clip-path: polygon(3% 18.6%, 27% 18.6%, 27% 21.5%, 6% 21.5%, 6% 32%, 25% 32%, 25% 35%, 3% 35%)}
+  .cabinet::before {display: none}
   .room, .room + .bookshelf {height: calc(var(--room-height) * .56)}
-  .intro {inset: 3% 16% 46%}
-  .intro h1 {font-size: 13cqw; max-width: 43cqw}
-  .intro p {font-size: 5cqw; max-width: 65cqw; margin-top: .6em}
+  .room + .bookshelf {top: var(--intro-space)}
+  .room + .bookshelf::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(transparent 44%, black 46%);
+  }
+  .room .candlelight {translate: 0 var(--intro-space); z-index: 1}
+  .intro {inset: 0 15% auto; z-index: 1; grid-template-rows: calc(var(--room-height) * .22) auto; align-items: center}
+  .intro h1 {font-size: 11.5cqw; margin: 7cqw 0 0 3cqw}
+  .intro p {font-size: 5cqw; max-width: none; margin: 0}
   .window-sky {
     left: 75.88%;
     width: 20.72%;
@@ -552,23 +588,16 @@
   .window-sky i:nth-child(5) {left: 85%; top: 61%; width: 10%}
   .window-sky i:nth-child(6) {left: 32%; top: 61.5%; width: 9%}
   .shooting-star {top: 17%; height: 13%; --destination: 320% 415%}
-  .bookshelf:nth-of-type(n+2) {
-    height: calc(var(--room-height) * .254);
-    background-position: center calc(var(--room-height) * -.56);
-  }
+  .bookshelf:nth-of-type(n+2) {height: calc(var(--room-height) * .254)}
+  .bookshelf:nth-of-type(n+2) .cabinet {background-position: center calc(var(--room-height) * -.56)}
   .bookshelf h2 {top: 8%; font-size: max(20px, 5.5cqw)}
   .room + .bookshelf h2 {left: 50%; top: 60.5%}
   .room + .bookshelf .volumes {inset: 65.5% 6.2% 1%}
   .bookshelf:nth-of-type(n+2) .volumes {inset: 19% 6.2% 1%}
-  .book {width: 14cqw; font-size: max(14px, 3.8cqw)}
+  .book, .wide-covers .book {width: 14cqw}
+  .wide-covers:not(:has(> :nth-child(5))) .book {width: 20.7cqw}
   .wide-covers .book:nth-child(2), .wide-covers .book:nth-child(5) {height: 92%}
   .covers .book {width: 27cqw}
-  .wide-covers .volume {inset-inline: 0; --shift: 0px; --angle: 0deg}
-  .wide-covers .spine > * {visibility: visible}
-  .wide-covers .book .cover {width: 66.667cqh; font-size: 8.5cqh}
-  .spine {padding-block: .3em}
-  .spine .pixel-icon {width: 1.1em; height: 1.1em}
-  .spine::after {height: .35em}
   .bookshelf .candlelight {display: none}
   .candlelight i:nth-child(1) {left: 7.2%; top: 45.7%; width: 2.2%; height: 4.2%}
   .candlelight i:nth-child(2) {left: 12.9%; top: 50.6%; width: 1.9%; height: 3.3%}
@@ -605,15 +634,16 @@
   }
   .board {
     position: relative;
+    isolation: isolate;
     inset: auto;
     height: auto;
     margin: 1.25rem auto 0;
     padding: 16% 22% 13% 19%;
-    background: url('/library/board.webp') center / 100% 100%;
     gap: 4cqw;
   }
+  .board::before {z-index: -1; background: url('/library/board.webp') center / 100% 100%}
   .board h2 {font-size: 8.5cqw; justify-content: center}
-  .note {font-size: 5.3cqw; padding: .6em .55em .45em}
+  .note {font-size: 5.3cqw; padding: .9em .65em .5em}
 }
 @media (max-width: 600px) {
   .header {padding: 0 4%; font-size: 20px; height: 58px}
@@ -623,5 +653,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .twinkles, .candlelight, .sleeping-cat, .steam, .shelf-hint::before {display: none}
-  .previewing .volume {transform: translateX(var(--shift)) perspective(900px) rotateY(var(--angle))}
+  .previewing .volume {transform: none}
 }

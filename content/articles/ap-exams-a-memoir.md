@@ -1,6 +1,7 @@
 ---
 title: "AP Exams, a Memoir"
 date: "2023-07-05T16:02:14-07:00"
+description: "Ten AP exams later, I still love the challenge. I’m less fond of how easily the stress takes over."
 minutes: 4
 ---
 

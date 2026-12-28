@@ -1,8 +1,16 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { shelves, picks, headline } from './data';
+import { shelves, picks, headline, description } from './data';
 
-export function Icon({ name }) {
-  return <svg className="pixel-icon" aria-hidden="true"><use href={`/library/icons.svg#${name}`} /></svg>;
+export function Icon({ name, className = 'pixel-icon' }) {
+  return <svg className={className} aria-hidden="true"><use href={`/library/icons.svg#${name}`} /></svg>;
+}
+
+export function BookCover({ book, title }) {
+  return <>
+    <Icon name="cover" className="cover" />
+    <Icon name={book.icon} />
+    <span>{title}</span>
+  </>;
 }
 
 // Both halves of the animation meet at the same closed cover in the viewport.
@@ -14,10 +22,12 @@ export function closedBookSize() {
 function moveBook(link) {
   const rect = link.getBoundingClientRect();
   const { width, height } = closedBookSize();
+  const zoom = height / rect.height;
   return {
-    '--zoom-x': width / link.querySelector('.cover').offsetWidth,
-    '--zoom-y': height / rect.height,
-    '--move-x': `${(window.innerWidth - width - rect.width) / 2 - rect.left}px`,
+    '--zoom': zoom,
+    '--cover-width': `${width / zoom}px`,
+    '--shelf-scale': rect.width * zoom / width,
+    '--move-x': `${(window.innerWidth - rect.width) / 2 - rect.left}px`,
     '--move-y': `${(window.innerHeight - rect.height) / 2 - rect.top}px`,
   };
 }
@@ -25,6 +35,12 @@ function moveBook(link) {
 export default function Library({ onRead, returning, onReturned }) {
   const [preview, setPreview] = useState(null);
   const [opening, setOpening] = useState(null);
+
+  useLayoutEffect(() => {
+    if (preview && window.matchMedia('(hover: none)').matches) {
+      document.getElementById('book-preview').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [preview]);
 
   useEffect(() => {
     const reset = () => { setOpening(null); setPreview(null); };
@@ -85,11 +101,12 @@ export default function Library({ onRead, returning, onReturned }) {
       <span className="lantern-light" aria-hidden="true" />
       <div className="sleeping-cat" aria-hidden="true" />
       <div className="intro">
-        <h1 id="library-title">The Library</h1>
-        <p>{headline}.</p>
+        <h1 id="library-title">{headline}</h1>
+        <p>{description}</p>
       </div>
     </div>
     {shelves.map(([year, books], index) => <section key={year} className="bookshelf" aria-labelledby={`year-${year}`}>
+      {index > 0 && <div className="cabinet" aria-hidden="true" />}
       {index > 0 && index % 2 === 0 && <div className="candlelight" aria-hidden="true"><i /><i /><i /></div>}
       {index % 2 === 1 && <span className="lantern-light" aria-hidden="true" />}
       <h2 id={`year-${year}`}>{year}</h2>
@@ -97,7 +114,7 @@ export default function Library({ onRead, returning, onReturned }) {
         {books.map(book => {
           const active = preview?.book === book && !opening;
           const selected = opening?.slug === book.slug;
-          return <a key={book.slug} id={book.slug} href={book.path} aria-label={book.title}
+          return <a key={book.slug} id={book.slug} href={book.path} aria-label={book.title} data-cloth={book.cloth}
             className={`book${active ? ' previewing' : ''}${selected ? ' opening' : ''}`}
             style={selected ? opening.style : undefined}
             onPointerEnter={event => { if (event.pointerType === 'mouse') show(event.currentTarget, book); }}
@@ -111,10 +128,10 @@ export default function Library({ onRead, returning, onReturned }) {
                 setOpening(null);
                 onReturned();
                 link.focus({ preventScroll: true });
-              } else onRead(book, window.getComputedStyle(link).getPropertyValue('--cloth'));
+              } else onRead(book);
             } : undefined}>
-              <span className="spine"><Icon name={book.icon} /><span>{book.spine}</span></span>
-              <span className="cover"><Icon name={book.icon} />{selected || books.length <= 3 ? book.title : book.spine}</span>
+              <Icon name="spine" className="spine" />
+              <BookCover book={book} title={selected || books.length <= 3 ? book.title : book.spine} />
             </span>
             {active && <span role="tooltip" id="book-preview" className={preview.below ? 'below' : ''} style={{ '--offset': `${preview.offset}px` }}>
               <span>{book.category} · {book.minutes} min read</span>
@@ -136,6 +153,7 @@ export default function Library({ onRead, returning, onReturned }) {
     <aside className="board" aria-labelledby="picks-title">
       <h2 id="picks-title"><Icon name="star" />My Picks</h2>
       {picks.map(book => <a className="note" key={book.slug} href={book.path} onClick={event => open(event, book, false)}>
+        <Icon name="paper" className="note-paper" />
         <Icon name={book.icon} />{book.title}
       </a>)}
     </aside>

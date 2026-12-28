@@ -1,6 +1,7 @@
 ---
 title: "Wharton Global Youth, My Experience"
 date: "2023-08-05T16:02:14-07:00"
+description: "What I learned about data science and leading a team during a summer at Wharton."
 minutes: 11
 ---
 

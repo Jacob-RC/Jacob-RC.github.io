@@ -8,15 +8,14 @@
   place-items: center;
   align-content: center;
   gap: 36px;
-  background: #301932 url('/library/desk.webp') center / 100% 100%;
   font: 400 23px/1 var(--pixel);
 }
 .about-profile {
   width: min(100%, 1020px);
   padding: 12px;
-  border: 4px solid #231127;
-  background: #a95028;
-  box-shadow: inset 0 0 0 3px #f9ac4d, inset 0 -6px #773421, 0 6px #572535, 0 10px #1b1027;
+  border: 4px solid #120e31;
+  background: #543d85;
+  box-shadow: inset 0 0 0 3px #b49af4;
 }
 .about-copy {
   display: grid;
@@ -24,10 +23,10 @@
   align-items: center;
   gap: clamp(26px, 3.2vw, 48px);
   padding: clamp(22px, 2.8vw, 40px);
-  color: #392238;
-  background: #ffebc2;
-  border: 4px solid #542638;
-  box-shadow: inset 0 0 0 4px #e7a95f, inset 0 0 0 8px #ffd58b;
+  color: #ece9ff;
+  background: #21234e;
+  border: 4px solid #140f35;
+  box-shadow: inset 0 0 0 4px #67529a, inset 0 0 0 8px #343462;
 }
 .portrait {
   display: grid;
@@ -36,8 +35,8 @@
 .portrait-art {
   position: relative;
   width: 100%;
-  border: 4px solid #321930;
-  box-shadow: 0 0 0 3px #ce743c, 0 0 0 6px #622736, 0 5px 0 6px #d39257;
+  border: 4px solid #160f32;
+  box-shadow: 0 0 0 3px var(--lavender), 0 0 0 6px #332555;
 }
 .portrait img {display: block; width: 100%; height: auto}
 .portrait-art .twinkles {inset: 0}
@@ -57,10 +56,9 @@
   padding: .12em .65em .2em;
   font: 400 clamp(31px, 3.4vw, 46px)/1 var(--pixel);
   color: #fff1c7;
-  background: #232957;
-  text-shadow: 2px 3px #151334;
-  border: 3px solid #ffbc54;
-  box-shadow: inset 0 -5px #161638, 0 0 0 4px #321930, 0 7px #aa5c32;
+  background: #453272;
+  border: 3px solid #ffcb6a;
+  box-shadow: 0 0 0 4px #160f32;
 }
 .hearts {display: flex; gap: .26em; font-size: clamp(21px, 2vw, 28px); margin-top: 1em}
 @media (prefers-reduced-motion: no-preference) {
@@ -79,10 +77,10 @@
   display: flex;
   align-items: center;
   gap: .25em;
-  color: #622936;
+  color: #fff1cf;
   font: 400 36px/1 var(--pixel);
 }
-.about-story h2::after {content: ""; flex: 1; margin-left: .2em; height: 3px; background: #db9150; box-shadow: 0 3px #ffcf87}
+.about-story h2::after {content: ""; flex: 1; margin-left: .2em; height: 3px; background: #8065b4}
 .about-story h2 .pixel-icon {width: .9em; height: .9em}
 .about-story p {font: 17px/1.5 Georgia, serif; margin: 0}
 .about-story p + h2 {margin-top: .58em}
@@ -92,9 +90,8 @@
   width: 40px;
   height: 40px;
   padding: 4px;
-  background: #ffd893;
-  border: 2px solid #9a4d2b;
-  box-shadow: inset 0 3px #edab61, 0 2px #fff8cb;
+  background: #514781;
+  border: 2px solid #a094db;
 }
 @media (max-width: 940px) {
   .about-page {padding-inline: 4%}
@@ -103,7 +100,8 @@
   .about-hobbies {font-size: 21px}
 }
 @media (max-width: 740px) {
-  .about-page {padding: 28px 4%; gap: 28px; background-size: cover; background-position: left top}
+  .about-page {padding: 28px 4%; gap: 28px}
+  .about-page::before {background-size: cover; background-position: left top}
   .desk-lights {right: auto; height: 100%; aspect-ratio: 1672 / 941}
   .about-profile {max-width: 540px; padding: 7px}
   .about-copy {grid-template-columns: 1fr; padding: 28px 20px; gap: 20px}

@@ -1,6 +1,7 @@
 ---
 title: "My 4 years of High School Business and the Lessons I've Learned"
 date: "2024-03-24T15:49:24-08:00"
+description: "What four years of DECA, internships, and personal projects taught me about exploring business in high school."
 minutes: 15
 ---
 

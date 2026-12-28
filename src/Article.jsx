@@ -2,7 +2,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { books } from './data';
-import { closedBookSize, Icon } from './Library';
+import { BookCover, closedBookSize, Icon } from './Library';
 
 // Preserve the explicit heading IDs carried over from the original blog.
 function headingIds() {
@@ -20,7 +20,7 @@ function headingIds() {
   };
 }
 
-export default function Article({ post, next, cloth, closing, onBack }) {
+export default function Article({ post, next, opening, closing, onBack }) {
   const book = books.find(book => book.slug === post.slug);
   const content = useMemo(() => <ReactMarkdown remarkPlugins={[remarkGfm, headingIds]}>{post.markdown}</ReactMarkdown>, [post]);
   const flow = useRef(null);
@@ -29,9 +29,11 @@ export default function Article({ post, next, cloth, closing, onBack }) {
   const touch = useRef(null);
   const wheel = useRef({});
   const [layout, setLayout] = useState({ pages: 1, columns: 1 });
-  const [page, setPage] = useState(0);
+  // Rotating a phone changes both the page count and the number of visible pages.
+  const [progress, setProgress] = useState(0);
   const [turn, setTurn] = useState('');
   const { pages, columns } = layout;
+  const page = Math.round(progress * pages);
   const first = Math.floor(Math.min(page, pages - 1) / columns) * columns;
   const last = Math.min(first + columns, pages);
 
@@ -51,7 +53,7 @@ export default function Article({ post, next, cloth, closing, onBack }) {
     const bounds = flow.current.getBoundingClientRect();
     const gap = parseFloat(window.getComputedStyle(flow.current).columnGap) || 0;
     const offset = element.getBoundingClientRect().left - bounds.left;
-    setPage(Math.floor((offset + 1) / (bounds.width + gap)) * columns);
+    setProgress(Math.floor((offset + 1) / (bounds.width + gap)) * columns / pages);
   }
 
   useLayoutEffect(() => {
@@ -76,13 +78,10 @@ export default function Article({ post, next, cloth, closing, onBack }) {
     const dx = (spread.offsetWidth / 2 - board.offsetLeft - board.offsetWidth / 2) * x;
     const dy = (window.innerHeight - spread.offsetHeight) / 2 - spread.offsetTop
       + (spread.offsetHeight / 2 - board.offsetTop - board.offsetHeight / 2) * y;
+    // Keep the cover lettering at the shelf's proportions as the spread unfolds.
+    board.style.setProperty('--cover-stretch', y / x);
     spread.style.setProperty('--folded', `translate(${dx}px, ${dy}px) scale(${x}, ${y})`);
-    if (closing) {
-      const binding = window.getComputedStyle(document.getElementById(post.slug));
-      board.style.setProperty('--cloth', binding.getPropertyValue('--cloth'));
-      board.style.setProperty('--band', binding.getPropertyValue('--band'));
-    } else board.style.setProperty('--cloth', cloth);
-  }, [closing, cloth, post]);
+  }, [closing, opening]);
 
   useEffect(() => {
     const followHash = () => reveal(document.getElementById(decodeURIComponent(window.location.hash.slice(1))));
@@ -96,7 +95,7 @@ export default function Article({ post, next, cloth, closing, onBack }) {
     if (target < 0 || target >= pages) return;
     if (window.location.hash) window.history.replaceState(window.history.state, '', post.path);
     setTurn(direction > 0 ? 'forward' : 'backward');
-    setPage(target);
+    setProgress(target / pages);
   }
 
   function scroll(event) {
@@ -137,7 +136,7 @@ export default function Article({ post, next, cloth, closing, onBack }) {
   }, [first, columns, pages]);
 
   return <main id={closing ? undefined : 'main'} inert={closing} onWheel={scroll}
-    className={`article-view${closing ? ' closing' : cloth ? ' unbinding' : ''}`}>
+    className={`article-view${closing ? ' closing' : opening ? ' unbinding' : ''}`}>
     <a className="back" ref={back} href={`/#${post.slug}`} onClick={event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -148,7 +147,7 @@ export default function Article({ post, next, cloth, closing, onBack }) {
       onTouchStart={event => { touch.current = event.touches.length === 1 && !event.target.closest('table') ? event.touches[0] : null; }}
       onTouchCancel={() => { touch.current = null; }}
       onTouchEnd={event => {
-        if (!touch.current) return;
+        if (!touch.current || window.visualViewport?.scale > 1 || window.getSelection()?.type === 'Range') return;
         const end = event.changedTouches[0];
         const dx = end.clientX - touch.current.clientX;
         const dy = end.clientY - touch.current.clientY;
@@ -169,8 +168,8 @@ export default function Article({ post, next, cloth, closing, onBack }) {
         </article>
       </div>
       {turn && !closing && <div key={first} className={`leaf ${turn}`} aria-hidden="true" />}
-      {(cloth || closing) && <div ref={cover} className="front-board" aria-hidden="true">
-        <Icon name={book.icon} />{post.title}
+      {(opening || closing) && <div ref={cover} className="front-board" data-cloth={book.cloth} aria-hidden="true">
+        <span className="volume"><BookCover book={book} title={post.title} /></span>
       </div>}
     </div>
     <div className="reader-controls">

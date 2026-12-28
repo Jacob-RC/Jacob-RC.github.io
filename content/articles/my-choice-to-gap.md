@@ -1,6 +1,7 @@
 ---
 title: "My Choice to Gap"
 date: "2026-11-27"
+description: "I’m torn between startups and quant. Here’s why I’m taking a semester off to try working at a startup."
 ---
 
 Credit to Elvis Xiang for partially inspiring me to write this. He wrote about his choice to gap [here](https://elviskxiang.github.io/writing/what-is-to-be-done/). A really good read imo.

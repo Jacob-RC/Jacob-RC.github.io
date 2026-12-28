@@ -1,6 +1,7 @@
 ---
 title: "Choosing Between Good Things"
 date: "2026-11-26"
+description: "I spent years keeping my options open. Now I’m learning how to give up a good one."
 ---
 
 One of the hardest things I’ve been learning to do the past couple of years, is to learn how to let go of good things. In many ways, I feel that choosing between good things can almost make me wish that I didn’t have that many options in the first place and only have one choice.

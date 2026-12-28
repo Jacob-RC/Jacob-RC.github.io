@@ -1,6 +1,7 @@
 ---
 title: "College Counselors, Dissecting Their Value"
 date: "2024-02-01T22:56:13-08:00"
+description: "What can a private college counselor do for you, and is it worth the thousands they charge?"
 minutes: 6
 ---
 

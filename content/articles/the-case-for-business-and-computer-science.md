@@ -1,6 +1,7 @@
 ---
 title: "The Case for Business and Computer Science"
 date: "2024-07-14T14:15:55-07:00"
+description: "Why I’m drawn to both business and computer science, and what each can learn from the other."
 minutes: 5
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: "Correlation Power Analysis in PicoCTF 2023"
 date: "2023-06-26T19:57:03-07:00"
+description: "My experience with a power analysis challenge at picoCTF 2023."
 minutes: 4
 ---
 
