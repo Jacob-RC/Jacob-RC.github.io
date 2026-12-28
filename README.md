@@ -62,7 +62,7 @@ The filename determines the URL (my-new-article.md becomes /posts/my-new-article
 
 Every article gets a book automatically. Set `description` in the Markdown front matter to control the preview when readers hover over or tap the book. If you omit it, the preview uses up to 140 characters from the first nonempty line of the article.
 
-In `src/data.js`, you can give a slug a short spine title and an icon from `public/library/icons.svg` in `bindings`. The defaults use the article title and book icon. The three slugs in `picks` control the pinned recommendations.
+In `src/data.js`, you can give a slug a short spine title and an icon from `src/icons.svg` in `bindings`. The defaults use the article title and book icon. The three slugs in `picks` control the pinned recommendations.
 
 ## Editing your About page
 

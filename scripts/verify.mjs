@@ -47,6 +47,14 @@ async function verifyDirectory(directory) {
 }
 await verifyDirectory('dist');
 const home = load(await readFile('dist/index.html', 'utf8'));
+const sprite = home('.book .cover use').first().attr('href').split('#')[0];
+assert.match(sprite, /^\/assets\/icons-[\w-]+\.svg$/, 'Book artwork must use a versioned URL');
+const artwork = load(await readFile(join('dist', sprite), 'utf8'), { xml: true });
+for (const use of home('svg use').toArray()) {
+  const [path, id] = home(use).attr('href').split('#');
+  assert.equal(path, sprite);
+  assert.equal(artwork(`symbol[id="${id}"]`).length, 1, `Missing artwork for ${id}`);
+}
 const years = [...new Set(posts.map(post => post.date.slice(0, 4)))].sort().reverse();
 const shelves = home('.bookshelf');
 assert.equal(shelves.length, years.length, 'One shelf per publication year');
@@ -66,7 +74,9 @@ for (const note of picks) {
   assert.equal(home(note).text().trim(), post.title);
 }
 assert.equal(home('#writing, .article-row, a[href="/#writing"]').length, 0);
-assert.equal(home('a[href="mailto:chenjacob@outlook.com"]').length, 1);
+assert.equal(home('footer a').length, 2);
+assert.equal(home('footer a[href="mailto:chenjacob@outlook.com"]').text(), 'Contact me');
+assert.equal(home('footer a[href="#top"]').text(), 'Back to top');
 console.log(`Verified all ${posts.length} articles, Markdown formatting, heading anchors, metadata, and ${links} local references.`);
 const about = load(await readFile('dist/about/index.html', 'utf8'));
 assert.equal(home('.about').length, 0);

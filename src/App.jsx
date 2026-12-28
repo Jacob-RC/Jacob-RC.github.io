@@ -83,7 +83,7 @@ export default function App({ path }) {
       opening={route.opening} closing={home} onBack={back} />}
     {(!post || home) && <div>
       <a className="skip" href="#main">Skip to content</a>
-      <header className="header">
+      <header className="header" id="top">
         <a className="wordmark" href="/" aria-label="Jacob’s Notebook, home"><Icon name="book" />Jacob’s Notebook</a>
         <nav aria-label="Main navigation">
           <a href="/" aria-current={home ? 'page' : undefined}>Library</a>
@@ -93,7 +93,10 @@ export default function App({ path }) {
       <div className={home ? 'home' : about ? 'profile-site' : 'site'}>
         {home ? <main id="main"><Library onRead={read} returning={returning} onReturned={() => setReturning(null)} /></main>
           : about ? <About /> : <main id="main" className="reading"><h1>This page got lost.</h1><p><a href="/">Head back to the notebook.</a></p></main>}
-        <footer><a className="wordmark small" href="/">j<span>.</span></a><p>A little corner of the internet.<br /><span>Written by Jacob. Still figuring things out.</span><br /><a className="footer-email" href="mailto:chenjacob@outlook.com">chenjacob@outlook.com</a></p><a href="/">Back to the notebook</a></footer>
+        <footer>
+          <a href="mailto:chenjacob@outlook.com"><Icon name="mail" />Contact me</a>
+          <a href="#top"><Icon name="up" />Back to top</a>
+        </footer>
       </div>
     </div>}
   </>;

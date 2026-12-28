@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { shelves, picks, headline, description } from './data';
+import icons from './icons.svg?no-inline';
 
 export function Icon({ name, className = 'pixel-icon' }) {
-  return <svg className={className} aria-hidden="true"><use href={`/library/icons.svg#${name}`} /></svg>;
+  return <svg className={className} aria-hidden="true"><use href={`${icons}#${name}`} /></svg>;
 }
 
 export function BookCover({ book, title }) {

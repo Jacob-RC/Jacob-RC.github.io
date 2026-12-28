@@ -28,7 +28,7 @@ html:has(.article-view) {overscroll-behavior-y: none}
   overflow: clip;
   font: 400 23px/1 var(--pixel);
 }
-:is(.article-view, .about-page) .back, .reader-controls button, .reader-controls span {
+:is(.article-view, .about-page) .back, .reader-controls button, .reader-controls span, footer a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +43,7 @@ html:has(.article-view) {overscroll-behavior-y: none}
 }
 .article-view .back {justify-self: end}
 .article-view .back, .reader-controls button {cursor: pointer}
-:is(.article-view, .about-page) .back:hover, .reader-controls button:enabled:hover {background: #4b3a86; color: #ffda7e}
+:is(.article-view, .about-page) .back:hover, .reader-controls button:enabled:hover, footer a:hover {background: #4b3a86; color: #ffda7e}
 .article-view :is(button, .back):focus-visible {outline: 3px solid #ffdb7c; outline-offset: 4px}
 .reader-controls {display: flex; align-items: center; gap: 1em; justify-self: start}
 .reader-controls span {min-width: 6em; color: #fff6db; background: #231a45; font-variant-numeric: tabular-nums}
