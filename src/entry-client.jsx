@@ -1,6 +1,7 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import '@fontsource/jersey-10/latin-400.css';
+import 'katex/dist/katex.min.css';
 import './styles.css';
 import './library.css';
 import './reader.css';

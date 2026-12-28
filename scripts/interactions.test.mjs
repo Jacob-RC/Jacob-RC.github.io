@@ -135,6 +135,18 @@ test('The reader hydrates Markdown and turns spreads by button and keyboard', as
   } finally { await app.close(); }
 });
 
+test('The free-will equation renders with its cancellation stroke and accessible math', async () => {
+  const app = await mount('/posts/free-will/');
+  try {
+    assert.deepEqual(app.errors, []);
+    const equation = document.querySelector('.post-content .katex-display');
+    assert.ok(equation, 'Expected typeset display math');
+    assert.match(equation.querySelector('.katex-html').textContent, /effort\s*∝\s*outcome/);
+    assert.ok(equation.querySelector('svg line'));
+    assert.ok(equation.querySelector('math menclose[notation="updiagonalstrike"]'));
+  } finally { await app.close(); }
+});
+
 test('Phone swipes turn pages, preserve progress on rotation and leave zoomed panning alone', async () => {
   const app = await mount(posts[0].path);
   try {

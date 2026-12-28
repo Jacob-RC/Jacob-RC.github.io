@@ -1,5 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { books } from './data';
 import { BookCover, closedBookSize, Icon } from './Library';
@@ -22,7 +24,10 @@ function headingIds() {
 
 export default function Article({ post, next, opening, closing, onBack }) {
   const book = books.find(book => book.slug === post.slug);
-  const content = useMemo(() => <ReactMarkdown remarkPlugins={[remarkGfm, headingIds]}>{post.markdown}</ReactMarkdown>, [post]);
+  const content = useMemo(() => (
+    <ReactMarkdown remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }], headingIds]}
+      rehypePlugins={[rehypeKatex]}>{post.markdown}</ReactMarkdown>
+  ), [post]);
   const flow = useRef(null);
   const cover = useRef(null);
   const back = useRef(null);

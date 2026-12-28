@@ -99,6 +99,8 @@ html:has(.article-view) {overscroll-behavior-y: none}
 .post-content :is(h1,h2,h3,h4) {font: 400 1.65em/1 var(--pixel); break-after: avoid; margin: .8em 0 .35em}
 .post-content :not(pre)>code {background: #ead9db}
 .post-content :is(table, img, video) {break-inside: avoid; max-height: 63cqh; margin: .9em auto}
+.post-content .katex-display {break-inside: avoid; overflow-x: auto; padding-block: .2em}
+.post-content .katex-display > .katex {min-width: max-content}
 /* Let the book paginate code, with a fresh paper edge on each page. */
 .post-content pre {
   margin: .85em 0;
